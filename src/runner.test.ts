@@ -204,6 +204,43 @@ describe("gestures", () => {
     expect(home.ordersTo("s2")).toHaveLength(3);
   });
 
+  it("opens with OPEN and closes with CLOSE, like the app's buttons", async () => {
+    await startOpened({ shutters: ["s1"] });
+    home.daylight = false;
+    await home.pass(2);
+    expect(home.orders.map((o) => [o.alias, o.value])).toEqual([
+      ["state", "OPEN"],
+      ["state", "CLOSE"],
+    ]);
+  });
+
+  it.each(["OPEN", 100])("still closes at night what a person opened again (%s)", async (value) => {
+    await startOpened();
+    for (const id of ["s1", "s2"]) home.emit(id, { kind: "manual" }, value);
+    expect(home.state.get("opened")).toEqual(["s1", "s2"]);
+    expect(home.state.has("gestureDay")).toBe(false);
+    home.daylight = false;
+    await home.pass(2);
+    expect(home.ordersTo("s1")).toEqual([100, 0]);
+    expect(home.ordersTo("s2")).toEqual([100, 0]);
+  });
+
+  it.each(["CLOSE", "STOP", 40])("a person's %s is a gesture", async (value) => {
+    await startOpened();
+    home.emit("s1", { kind: "manual" }, value);
+    expect(home.state.get("opened")).toEqual(["s2"]);
+    expect(home.state.has("gestureDay")).toBe(true);
+  });
+
+  it("a person opening a shutter that is closing keeps it", async () => {
+    await startOpened();
+    home.answer = () => "ignored";
+    home.daylight = false;
+    await home.pass(1);
+    home.emit("s1", { kind: "manual" }, "OPEN");
+    expect(home.state.get("closing")).toEqual(["s2"]);
+  });
+
   it("a mode or another recipe only takes its shutter", async () => {
     await startOpened();
     home.set("s1", "shutter_position", 0);
@@ -392,7 +429,8 @@ describe("orders", () => {
     await home.pass(20);
     home.daylight = false;
     await home.pass(20);
-    expect(home.ordersTo("s3")).toEqual(["OPEN", "CLOSE"]);
+    expect(home.ordersTo("s3")).toEqual([100, 0]);
+    expect(home.orders.map((o) => o.value)).toEqual(["OPEN", "CLOSE"]);
   });
 });
 

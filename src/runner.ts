@@ -16,6 +16,7 @@ import {
   freshNumber,
   indoorBinding,
   orderFor,
+  orderTarget,
   outdoorBinding,
   POSITION_TOLERANCE,
   powerBinding,
@@ -281,6 +282,11 @@ export function startRunner(ctx: RecipeContext, config: Config): RecipeInstanceH
     const source = event.source;
     if (source?.kind === "recipe" && source.recipeId === RECIPE_ID) return;
     if (source?.kind === "external" && source.channel === DELIVERY_RETRY) return;
+    // Opening again what the recipe opened agrees with it: it still closes it at night.
+    const target = orderTarget(event.value, equipmentManager.getById(id)?.invertDirection);
+    if (opened.has(id) && target !== null) {
+      if (Math.abs(target - config.openPosition) <= POSITION_TOLERANCE) return;
+    }
     if (source?.kind === "recipe" || source?.kind === "mode") {
       if (opened.has(id) || closing.has(id)) {
         ctx.log(`${nameOf(id)} repris par une autre automatisation : laissé jusqu'à demain`);

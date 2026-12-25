@@ -100,6 +100,8 @@ export interface OrderSource {
 export interface OrderExecutedEvent {
   type: "equipment.order.executed";
   equipmentId: string;
+  /** As sent: the core has already flipped it for an inverted shutter. */
+  value?: unknown;
   source?: OrderSource;
 }
 
