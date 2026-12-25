@@ -42,10 +42,21 @@ describe("validation", () => {
     [{ windowStart: "10:00" }, "both a start and an end"],
     [{ windowStart: "14:00", windowEnd: "10:00" }, "end after it starts"],
     [{ openPosition: 10 }, "Open position must be"],
-    [{ openDelay: "soon" }, "not a duration"],
+    [{ openDelay: "soon" }, "Delay before opening must be"],
     [{ absence: "guess" }, "Unknown absence"],
   ])("refuses %j", (extra, message) => {
     expect(check(extra)).toThrow(message);
+  });
+
+  it("reads a delay in its unit, and the durations written before v0.1.2", () => {
+    const delays = (openDelay: unknown, closeDelay: unknown, absenceDelay: unknown) => {
+      const c = parseConfig(params({ openDelay, closeDelay, absenceDelay }));
+      return [c.openDelay, c.closeDelay, c.absenceDelay].map((ms) => ms / 60_000);
+    };
+    expect(delays("5", 45, "2")).toEqual([5, 45, 120]);
+    expect(delays("10m", "1h", "12h")).toEqual([10, 60, 720]);
+    expect(delays("0", "", undefined)).toEqual([0, 30, 720]);
+    expect(check({ openDelay: "500" })).toThrow("between 0 and 240");
   });
 
   it("refuses a partial opening without a position order", () => {

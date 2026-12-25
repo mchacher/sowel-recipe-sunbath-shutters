@@ -116,6 +116,7 @@ export interface DispatchResult {
 
 export interface RecipeContext {
   equipmentManager: EquipmentManager;
+  zoneManager: { getById(id: string): { name: string } | null };
   zoneAggregator: {
     /** Includes the sub-zones. */
     getByZoneId(zoneId: string): { motion: boolean; motionSensors: number } | null;

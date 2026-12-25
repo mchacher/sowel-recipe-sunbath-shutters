@@ -142,6 +142,7 @@ export class FakeHome {
         getOrderBindingsWithDetails: (id) => this.equipments.get(id)?.orders ?? [],
         getDataBindingsWithValues: (id) => this.equipments.get(id)?.data ?? [],
       },
+      zoneManager: { getById: () => ({ name: "Séjour" }) },
       zoneAggregator: {
         getByZoneId: () => ({ motion: this.motion, motionSensors: this.motionSensors }),
       },

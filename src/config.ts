@@ -13,11 +13,14 @@ export const DEFAULTS = {
   outdoorMax: 10,
   indoorMax: 24,
   absence: "mode",
-  absenceDelay: "12h",
+  /** Hours. */
+  absenceDelay: 12,
   openPercent: 40,
   closePercent: 15,
-  openDelay: "10m",
-  closeDelay: "30m",
+  /** Minutes. */
+  openDelay: 10,
+  /** Minutes. */
+  closeDelay: 30,
   openPosition: 100,
   maxCycles: 2,
 } as const;
@@ -73,14 +76,20 @@ function numeric(
   return n;
 }
 
-const UNITS: Record<string, number> = { s: 1000, m: 60_000, h: 3_600_000 };
+const UNITS = { s: 1000, m: 60_000, h: 3_600_000 };
 
-function duration(params: Params, id: string, label: string, fallback: string): number {
-  const raw = isEmpty(params[id]) ? fallback : params[id];
-  if (typeof raw === "number" && Number.isFinite(raw) && raw >= 0) return raw;
-  const match = /^(\d+)\s*([smh])$/.exec(String(raw));
-  if (!match) throw new Error(`${label} is not a duration (use 30s, 10m or 1h)`);
-  return Number(match[1]) * UNITS[match[2]];
+/** A number in the slot's own unit. Before v0.1.2 the slots held "30s", "10m" or "1h". */
+function duration(
+  params: Params,
+  id: string,
+  label: string,
+  unit: keyof typeof UNITS,
+  max: number,
+  fallback: number,
+): number {
+  const written = /^(\d+)\s*([smh])$/.exec(String(params[id] ?? ""));
+  if (written) return Number(written[1]) * UNITS[written[2] as keyof typeof UNITS];
+  return numeric(params, id, label, 0, max, fallback) * UNITS[unit];
 }
 
 function time(params: Params, id: string, label: string): number | null {
@@ -130,11 +139,25 @@ export function parseConfig(params: Params): Config {
     indoorSensorId: isEmpty(params.indoorSensor) ? null : String(params.indoorSensor),
     indoorMax: numeric(params, "indoorMax", "Indoor maximum", 10, 35, DEFAULTS.indoorMax),
     absence,
-    absenceDelay: duration(params, "absenceDelay", "Time without motion", DEFAULTS.absenceDelay),
+    absenceDelay: duration(
+      params,
+      "absenceDelay",
+      "Time without motion",
+      "h",
+      720,
+      DEFAULTS.absenceDelay,
+    ),
     openPercent,
     closePercent,
-    openDelay: duration(params, "openDelay", "Delay before opening", DEFAULTS.openDelay),
-    closeDelay: duration(params, "closeDelay", "Delay before closing", DEFAULTS.closeDelay),
+    openDelay: duration(params, "openDelay", "Delay before opening", "m", 240, DEFAULTS.openDelay),
+    closeDelay: duration(
+      params,
+      "closeDelay",
+      "Delay before closing",
+      "m",
+      240,
+      DEFAULTS.closeDelay,
+    ),
     window: start !== null && end !== null ? { start, end } : null,
     openPosition: numeric(params, "openPosition", "Open position", 20, 100, 100),
     maxCycles: numeric(params, "maxCycles", "Openings a day", 1, 10, DEFAULTS.maxCycles),

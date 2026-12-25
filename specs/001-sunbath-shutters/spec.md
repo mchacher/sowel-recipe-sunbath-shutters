@@ -42,7 +42,7 @@ Data from the first installation (20 days of December, about 2.6 kW at best):
 | Slot              | Type                                    | Default | Meaning                                                             |
 | ----------------- | --------------------------------------- | ------- | ------------------------------------------------------------------- |
 | `zone`            | zone                                    |         | Zone of the shutters; its motion sensors tell an absence (FR5)      |
-| `shutters`        | shutters, list                          |         | In the zone or below it. One instance per façade                    |
+| `shutters`        | shutters, list                          |         | In the zone or below it                                             |
 | `solarMeter`      | production meter or solar panel         |         | Measures the sun, by its `power` data                               |
 | `sunnyPower`      | number, W                               |         | Its power at midday on a clear winter day; 100 % for the thresholds |
 | `outdoorSensor`   | weather station, sensor or thermostat   |         | Its `temperature_outdoor` data (`temperature` accepted on a sensor) |
@@ -50,14 +50,16 @@ Data from the first installation (20 days of December, about 2.6 kW at best):
 | `indoorSensor`    | sensor, thermostat or weather, optional |         | Its `temperature` data                                              |
 | `indoorMax`       | number, °C                              | 24      | No opening at or above it, and closing when reached                 |
 | `absence`         | select                                  | `mode`  | `mode`: whenever the instance is enabled; `motion`: no motion (FR5) |
-| `absenceDelay`    | duration                                | 12h     | Time without motion, for `motion`                                   |
+| `absenceDelay`    | number, h                               | 12      | Time without motion, for `motion`                                   |
 | `openPercent`     | number, %                               | 40      | Sun there at or above it                                            |
 | `closePercent`    | number, %                               | 15      | Sun gone below it                                                   |
-| `openDelay`       | duration                                | 10m     | How long the sun must stay there                                    |
-| `closeDelay`      | duration                                | 30m     | How long the sun must stay gone                                     |
+| `openDelay`       | number, min                             | 10      | How long the sun must stay there                                    |
+| `closeDelay`      | number, min                             | 30      | How long the sun must stay gone                                     |
 | `windowStart/End` | time, optional                          |         | When this façade can get the sun                                    |
 | `openPosition`    | number, %                               | 100     | 20 to 100                                                           |
 | `maxCycles`       | number                                  | 2       | Openings a day, at most                                             |
+
+The three delays are numbers in the unit of their label, because Sowel 1.106 shows a grouped `duration` slot as raw text (`10m`). The durations stored before v0.1.2 (`10m`, `1h`) are still read.
 
 An instance is refused, with a clear message in English, when a required slot is missing, an equipment does not exist or has no usable data or order, `closePercent` is not below `openPercent`, only one end of the window is set, the window does not end after it starts, or `openPosition` is below 100 on a shutter without a position order.
 
@@ -114,7 +116,11 @@ An order from a mode or another recipe only takes that shutter away from the rec
 
 ### FR9: Log
 
-One line per opening and per closing, with the reason. When the sun is there but something blocks, one line per reason and per day. Never one line per evaluation.
+One line per opening and per closing, with the reason. Up to three shutters are named, with their room when two share a name; beyond that they are counted. When the sun is there but something blocks, one line per reason and per day. Never one line per evaluation.
+
+### FR10: Status line
+
+`state.summary` holds a short French phrase that Sowel shows under the recipe's name: open since when, closing under way, waiting for the sun, or what prevents an opening. It is written only when it changes and cleared when the instance is disabled.
 
 ## Acceptance criteria
 
@@ -131,6 +137,8 @@ One line per opening and per closing, with the reason. When the sun is there but
 - [x] AC11: An unanswered or failed order is sent again; a shutter that does not close is an error in the log
 - [x] AC12: After a restart the recipe still closes what it had opened
 - [x] AC13: Bad parameters are refused with a clear message
+- [x] AC15: The status line says what the recipe does or waits for
+- [x] AC16: The form reads well on a phone (390 px) and on a computer
 - [ ] AC14: Checked on real shutters (first installation)
 
 ## Edge cases

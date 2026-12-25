@@ -74,6 +74,26 @@ function dayOf(now: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+function timeOf(now: number): string {
+  const d = new Date(now);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/** Why nothing opens, for the line under the recipe's name. */
+const WAITING: Record<Blocker, string> = {
+  night: "en attente du soleil",
+  window: "en attente du soleil",
+  present: "en pause, il y a quelqu'un",
+  gesture: "en pause jusqu'à demain",
+  cycles: "fini pour aujourd'hui",
+  "outdoor-unknown": "température extérieure inconnue",
+  "outdoor-warm": "trop doux dehors",
+  "indoor-warm": "assez chaud dedans",
+};
+
+/** A log line stays readable up to this many names. */
+const NAMES_IN_LOG = 3;
+
 function degrees(value: number | null): string {
   return value === null ? "?" : `${value.toFixed(1).replace(".", ",")} °C`;
 }
@@ -114,8 +134,37 @@ export function startRunner(ctx: RecipeContext, config: Config): RecipeInstanceH
     ctx.log(message, level);
   }
 
+  /** The name, with the room when another shutter of the instance has the same. */
   function nameOf(id: string): string {
-    return equipmentManager.getById(id)?.name ?? id;
+    const equipment = equipmentManager.getById(id);
+    if (!equipment) return id;
+    const shared = config.shutterIds.some(
+      (other) => other !== id && equipmentManager.getById(other)?.name === equipment.name,
+    );
+    const room = shared ? ctx.zoneManager.getById(equipment.zoneId)?.name : undefined;
+    return room ? `${equipment.name} ${room}` : equipment.name;
+  }
+
+  function listOf(ids: Iterable<string>): string {
+    const all = [...ids];
+    return all.length > NAMES_IN_LOG ? `${all.length} volets` : all.map(nameOf).join(", ");
+  }
+
+  /** The line under the recipe's name in Sowel. Written only when it changes. */
+  function publishSummary(s: Situation): void {
+    let summary: string;
+    if (closing.size > 0) summary = "fermeture en cours";
+    else if (opened.size > 0) {
+      const at = state.get("openedAt");
+      summary = typeof at === "number" ? `ouverts depuis ${timeOf(at)}` : "ouverts";
+    } else {
+      const blocker = openBlocker(s, config);
+      // Those two hold for the day; the others matter only once the sun is there.
+      const allDay = blocker === "gesture" || blocker === "cycles";
+      if (blocker && (allDay || sunIsThere(s, config))) summary = WAITING[blocker];
+      else summary = sunIsThere(s, config) ? "aucun volet à ouvrir" : "en attente du soleil";
+    }
+    if (state.get("summary") !== summary) state.set("summary", summary);
   }
 
   function positionOf(id: string): number | null {
@@ -285,16 +334,17 @@ export function startRunner(ctx: RecipeContext, config: Config): RecipeInstanceH
       jobs.set(id, newJob(config.openPosition));
     }
     state.set("cycles", { day: dayOf(s.now), count: s.cyclesToday + 1 });
+    state.set("openedAt", s.now);
     save();
     ctx.log(
       `Ouverture : soleil à ${Math.round(s.sunPercent ?? 0)} %, ${degrees(s.outdoor)} dehors` +
         (s.indoor === null ? "" : `, ${degrees(s.indoor)} dedans`) +
-        ` (${targets.map(nameOf).join(", ")})`,
+        ` (${listOf(targets)})`,
     );
   }
 
   function close(reason: CloseReason): void {
-    const names = [...opened].map(nameOf).join(", ");
+    const names = listOf(opened);
     for (const id of opened) {
       closing.add(id);
       jobs.set(id, newJob(0));
@@ -428,6 +478,7 @@ export function startRunner(ctx: RecipeContext, config: Config): RecipeInstanceH
           if (why) sayOnce(blocker, `Le soleil est là, volets laissés fermés : ${why}`);
         }
       }
+      publishSummary(s);
       await drive();
     } catch (err) {
       if (!stopped) {
@@ -459,7 +510,7 @@ export function startRunner(ctx: RecipeContext, config: Config): RecipeInstanceH
       for (const off of unsubscribe) off();
       if (reason !== "disable" && reason !== "delete") return;
       if (opened.size > 0) {
-        ctx.log(`Recette arrêtée, volets laissés ouverts (${[...opened].map(nameOf).join(", ")})`);
+        ctx.log(`Recette arrêtée, volets laissés ouverts (${listOf(opened)})`);
       }
       for (const key of [
         "opened",
@@ -468,6 +519,8 @@ export function startRunner(ctx: RecipeContext, config: Config): RecipeInstanceH
         "yielded",
         "lastMotion",
         "overheated",
+        "openedAt",
+        "summary",
       ]) {
         state.delete(key);
       }
