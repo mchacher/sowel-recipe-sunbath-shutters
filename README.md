@@ -1,6 +1,6 @@
 # Sowel recipe: Sunbath shutters (Bain de soleil)
 
-Recipe id `sunbath-shutters`, for [Sowel](https://docs.sowel.org) 1.101.0 or later.
+Recipe id `sunbath-shutters`, for [Sowel](https://docs.sowel.org) 1.107.0 or later.
 
 In winter, a window in the sun heats a room for free. While nobody is home, this recipe opens the shutters when the sun is really there and closes them when it has gone. It reads the sun from your solar panels, so it sees the clouds and the hills around the house.
 
@@ -20,7 +20,7 @@ An open shutter on the ground floor shows the inside and gives a way in. Choose 
 | ------------------------------ | ----------------- | -------------------------------------------------------------------------- |
 | Zone, shutters                 |                   | The shutters, in the zone or below it                                      |
 | Sun measure                    |                   | The solar production meter, or one panel                                   |
-| Watts in full sun              |                   | What it measures at midday on a clear winter day. The thresholds follow it |
+| Power in full sun              |                   | What it measures at midday on a clear winter day. The thresholds follow it |
 | Outdoor temperature, maximum   | 10 °C             | No opening at or above it                                                  |
 | Indoor temperature, maximum    | none, 24 °C       | Optional sensor. Closes when the inside reaches it                         |
 | Nobody home                    | enabled by a mode | Or after a time without motion in the zone (12 h)                          |

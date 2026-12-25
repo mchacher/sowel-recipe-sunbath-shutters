@@ -33,9 +33,10 @@ export const SLOTS: RecipeSlotDef[] = [
   },
   {
     id: "sunnyPower",
-    name: "Watts in full sun",
+    name: "Power in full sun",
     description: "What it measures at midday on a clear winter day. It sets the thresholds",
     type: "number",
+    unit: "W",
     required: true,
     constraints: { min: 1 },
     group: "sun",
@@ -51,9 +52,10 @@ export const SLOTS: RecipeSlotDef[] = [
   },
   {
     id: "outdoorMax",
-    name: "Outdoor maximum (°C)",
+    name: "Outdoor maximum",
     description: "No opening at or above it",
     type: "number",
+    unit: "°C",
     required: false,
     defaultValue: DEFAULTS.outdoorMax,
     constraints: { min: -20, max: 40 },
@@ -70,9 +72,10 @@ export const SLOTS: RecipeSlotDef[] = [
   },
   {
     id: "indoorMax",
-    name: "Indoor maximum (°C)",
+    name: "Indoor maximum",
     description: "The shutters close when it is reached",
     type: "number",
+    unit: "°C",
     required: false,
     defaultValue: DEFAULTS.indoorMax,
     constraints: { min: 10, max: 35 },
@@ -93,9 +96,10 @@ export const SLOTS: RecipeSlotDef[] = [
   },
   {
     id: "absenceDelay",
-    name: "Without motion for (h)",
+    name: "Without motion for",
     description: "The home is considered empty after this time",
     type: "number",
+    unit: "h",
     required: false,
     defaultValue: DEFAULTS.absenceDelay,
     constraints: { min: 1, max: 720 },
@@ -104,43 +108,47 @@ export const SLOTS: RecipeSlotDef[] = [
   },
   {
     id: "openPercent",
-    name: "Opening threshold (%)",
+    name: "Opening threshold",
     description: "Share of the full sun from which it is there",
     type: "number",
+    unit: "%",
     required: false,
     defaultValue: DEFAULTS.openPercent,
     constraints: { min: 1, max: 100 },
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "closePercent",
-    name: "Closing threshold (%)",
+    name: "Closing threshold",
     description: "Share of the full sun below which it has gone",
     type: "number",
+    unit: "%",
     required: false,
     defaultValue: DEFAULTS.closePercent,
     constraints: { min: 0, max: 99 },
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "openDelay",
-    name: "Open after (min)",
+    name: "Open after",
     description: "Time the sun must stay there",
     type: "number",
+    unit: "min",
     required: false,
     defaultValue: DEFAULTS.openDelay,
     constraints: { min: 0, max: 240 },
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "closeDelay",
-    name: "Close after (min)",
+    name: "Close after",
     description: "Time without sun, so that a cloud does nothing",
     type: "number",
+    unit: "min",
     required: false,
     defaultValue: DEFAULTS.closeDelay,
     constraints: { min: 0, max: 240 },
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "windowStart",
@@ -148,7 +156,7 @@ export const SLOTS: RecipeSlotDef[] = [
     description: "Optional, for a façade in the sun part of the day",
     type: "time",
     required: false,
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "windowEnd",
@@ -156,17 +164,18 @@ export const SLOTS: RecipeSlotDef[] = [
     description: "The shutters close at this time",
     type: "time",
     required: false,
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "openPosition",
-    name: "Open position (%)",
+    name: "Open position",
     description: "100 opens fully",
     type: "number",
+    unit: "%",
     required: false,
     defaultValue: DEFAULTS.openPosition,
     constraints: { min: 20, max: 100 },
-    group: "advanced",
+    advanced: true,
   },
   {
     id: "maxCycles",
@@ -176,7 +185,7 @@ export const SLOTS: RecipeSlotDef[] = [
     required: false,
     defaultValue: DEFAULTS.maxCycles,
     constraints: { min: 1, max: 10 },
-    group: "advanced",
+    advanced: true,
   },
 ];
 
@@ -188,7 +197,6 @@ export const FR: RecipeLangPack = {
     sun: "Soleil",
     temperature: "Températures",
     absence: "Absence",
-    advanced: "Réglages avancés",
   },
   slots: {
     zone: {
@@ -204,7 +212,7 @@ export const FR: RecipeLangPack = {
       description: "Le compteur de production solaire, ou un panneau",
     },
     sunnyPower: {
-      name: "Watts par grand soleil",
+      name: "Puissance par grand soleil",
       description: "Ce qu'il mesure à midi par ciel clair en hiver. Les seuils en dépendent",
     },
     outdoorSensor: {
@@ -212,7 +220,7 @@ export const FR: RecipeLangPack = {
       description: "Une station météo ou un capteur extérieur",
     },
     outdoorMax: {
-      name: "Maximum extérieur (°C)",
+      name: "Maximum extérieur",
       description: "Pas d'ouverture à partir de là",
     },
     indoorSensor: {
@@ -220,7 +228,7 @@ export const FR: RecipeLangPack = {
       description: "Facultatif, pour éviter la surchauffe",
     },
     indoorMax: {
-      name: "Maximum intérieur (°C)",
+      name: "Maximum intérieur",
       description: "Les volets se ferment quand elle est atteinte",
     },
     absence: {
@@ -233,23 +241,23 @@ export const FR: RecipeLangPack = {
       },
     },
     absenceDelay: {
-      name: "Sans mouvement depuis (h)",
+      name: "Sans mouvement depuis",
       description: "La maison est considérée comme vide après ce temps",
     },
     openPercent: {
-      name: "Seuil d'ouverture (%)",
+      name: "Seuil d'ouverture",
       description: "Part du grand soleil à partir de laquelle il est là",
     },
     closePercent: {
-      name: "Seuil de fermeture (%)",
+      name: "Seuil de fermeture",
       description: "Part du grand soleil sous laquelle il est parti",
     },
     openDelay: {
-      name: "Ouvrir après (min)",
+      name: "Ouvrir après",
       description: "Temps pendant lequel le soleil doit rester là",
     },
     closeDelay: {
-      name: "Fermer après (min)",
+      name: "Fermer après",
       description: "Temps sans soleil, pour ignorer un nuage de passage",
     },
     windowStart: {
@@ -261,7 +269,7 @@ export const FR: RecipeLangPack = {
       description: "Les volets se ferment à cette heure",
     },
     openPosition: {
-      name: "Position d'ouverture (%)",
+      name: "Position d'ouverture",
       description: "100 ouvre en grand",
     },
     maxCycles: {

@@ -3,7 +3,7 @@
   "type": "recipe",
   "category": "climate",
   "name": "Sunbath shutters",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "While nobody is home in winter, opens the shutters when the sun is really there, measured by the solar panels, and closes them when it has gone, to let free heat in.",
   "icon": "Sun",
   "repo": "mchacher/sowel-recipe-sunbath-shutters",
@@ -15,5 +15,5 @@
       "description": "En hiver, quand la maison est vide, ouvre les volets dès que le soleil est vraiment là, mesuré par les panneaux solaires, et les ferme quand il part, pour profiter de sa chaleur."
     }
   },
-  "sowelVersion": ">=1.101.0"
+  "sowelVersion": ">=1.107.0"
 }
