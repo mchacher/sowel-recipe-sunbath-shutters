@@ -59,12 +59,12 @@ describe("opening", () => {
   });
 
   it("does nothing when it is mild outside, and says so once", async () => {
-    home.outdoor(15);
+    home.outdoor(10);
     start();
     home.sun(900);
     await home.pass(60);
     expect(home.orders).toHaveLength(0);
-    expect(home.logged("15,0 °C dehors")).toBe(1);
+    expect(home.logged("10,0 °C dehors")).toBe(1);
   });
 
   it("does nothing with an unknown outdoor temperature", async () => {

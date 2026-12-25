@@ -14,7 +14,7 @@ describe("validation", () => {
     expect(check({ indoorSensor: undefined, absence: undefined })).not.toThrow();
     const config = parseConfig(params());
     expect(config).toMatchObject({
-      outdoorMax: 15,
+      outdoorMax: 10,
       indoorMax: 24,
       absenceDelay: 12 * 3_600_000,
       openPercent: 40,

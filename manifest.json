@@ -3,7 +3,7 @@
   "type": "recipe",
   "category": "climate",
   "name": "Sunbath shutters",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "While nobody is home in winter, opens the shutters when the sun is really there, measured by the solar panels, and closes them when it has gone, to let free heat in.",
   "icon": "Sun",
   "repo": "mchacher/sowel-recipe-sunbath-shutters",
