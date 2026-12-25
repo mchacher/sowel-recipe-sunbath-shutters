@@ -17,6 +17,8 @@ Data from the first installation (20 days of December, about 2.6 kW at best):
 - On two comparable sunny days, from 11:00 to 15:00, one room went from 20.2 to 23.4 °C with its shutter open and from 18.3 to 18.5 °C with it closed. The heat pump ran a little on the first day, so this is an order of magnitude.
 - Over 7 days, one threshold at 800 W gives about thirty openings. Two thresholds with delays give one opening a day, on 4 days.
 
+- Over two months the heat pump used about 17 kWh on a day averaging 6 to 8 °C, 11 kWh at 8 to 10 °C, 6 kWh at 10 to 12 °C. Every day of full sun since late November was between 2 and 7.5 °C when the sun arrived. Hence 10 °C by default for `outdoorMax` (15 °C in v0.1.0).
+
 ## Goals
 
 1. Open the chosen shutters when the sun is really there, close them when it has gone.
@@ -44,7 +46,7 @@ Data from the first installation (20 days of December, about 2.6 kW at best):
 | `solarMeter`      | production meter or solar panel         |         | Measures the sun, by its `power` data                               |
 | `sunnyPower`      | number, W                               |         | Its power at midday on a clear winter day; 100 % for the thresholds |
 | `outdoorSensor`   | weather station, sensor or thermostat   |         | Its `temperature_outdoor` data (`temperature` accepted on a sensor) |
-| `outdoorMax`      | number, °C                              | 15      | No opening at or above it: this is what "winter" means              |
+| `outdoorMax`      | number, °C                              | 10      | No opening at or above it: this is what "winter" means              |
 | `indoorSensor`    | sensor, thermostat or weather, optional |         | Its `temperature` data                                              |
 | `indoorMax`       | number, °C                              | 24      | No opening at or above it, and closing when reached                 |
 | `absence`         | select                                  | `mode`  | `mode`: whenever the instance is enabled; `motion`: no motion (FR5) |

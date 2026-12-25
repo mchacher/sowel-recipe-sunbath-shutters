@@ -10,7 +10,7 @@ import {
 import type { Equipment, RecipeContext } from "./sowel-types.js";
 
 export const DEFAULTS = {
-  outdoorMax: 15,
+  outdoorMax: 10,
   indoorMax: 24,
   absence: "mode",
   absenceDelay: "12h",
