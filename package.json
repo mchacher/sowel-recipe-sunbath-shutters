@@ -1,6 +1,6 @@
 {
   "name": "sowel-recipe-sunbath-shutters",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Sowel recipe: opens the shutters of an empty home while the winter sun shines",
   "type": "module",
   "main": "dist/index.js",

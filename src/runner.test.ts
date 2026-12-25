@@ -467,3 +467,56 @@ describe("lifecycle", () => {
     expect(home.logged("boom", "warn")).toBe(1);
   });
 });
+
+describe("what the screen shows", () => {
+  it("says what the recipe is doing under its name", async () => {
+    const summary = () => home.state.get("summary");
+    start();
+    await home.pass(1);
+    expect(summary()).toBe("en attente du soleil");
+    home.sun(800);
+    await home.pass(13);
+    expect(summary()).toMatch(/^ouverts depuis 10:1\d$/);
+    home.answer = () => "ignored";
+    home.sun(0);
+    await home.pass(33);
+    expect(summary()).toBe("fermeture en cours");
+  });
+
+  it("says why nothing opens", async () => {
+    home.outdoor(12);
+    start();
+    home.sun(800);
+    await home.pass(15);
+    expect(home.state.get("summary")).toBe("trop doux dehors");
+    home.outdoor(5);
+    home.emit("s1", { kind: "user" } as never);
+    await home.pass(1);
+    expect(home.state.get("summary")).toBe("en pause jusqu'à demain");
+  });
+
+  it("writes the line only when it changes, and clears it when disabled", async () => {
+    let writes = 0;
+    const ctx = home.ctx();
+    const set = ctx.state.set.bind(ctx.state);
+    ctx.state.set = (key, value) => {
+      if (key === "summary") writes++;
+      set(key, value);
+    };
+    handle = recipe.createInstance(params(), ctx);
+    await home.pass(30);
+    expect(writes).toBe(1);
+    handle.stop("disable");
+    expect(home.state.has("summary")).toBe(false);
+  });
+
+  it("names the room of shutters with the same name, and counts a long list", async () => {
+    for (const id of ["s1", "s2"]) home.equipments.get(id)!.name = "Volet";
+    await startOpened();
+    expect(home.logged("(Volet Séjour, Volet Séjour)")).toBe(1);
+    handle.stop("disable");
+    home = new FakeHome().shutter("s3").shutter("s4");
+    await startOpened({ shutters: ["s1", "s2", "s3", "s4"] });
+    expect(home.logged("(4 volets)")).toBe(1);
+  });
+});

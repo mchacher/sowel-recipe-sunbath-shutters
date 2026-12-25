@@ -16,21 +16,23 @@ An open shutter on the ground floor shows the inside and gives a way in. Choose 
 
 ## Parameters
 
-| Parameter                         | Default           | Meaning                                                                    |
-| --------------------------------- | ----------------- | -------------------------------------------------------------------------- |
-| Zone, shutters                    |                   | The shutters, in the zone or below it                                      |
-| Sun measure                       |                   | The solar production meter, or one panel                                   |
-| Power on a sunny winter day       |                   | What it measures at midday on a clear winter day. The thresholds follow it |
-| Outdoor temperature, maximum      | 10 °C             | No opening at or above it                                                  |
-| Indoor temperature, maximum       | none, 24 °C       | Optional sensor. Closes when the inside reaches it                         |
-| Nobody home                       | enabled by a mode | Or after a time without motion in the zone (12 h)                          |
-| Opening and closing thresholds    | 40 %, 15 %        | Share of the sunny-day power                                               |
-| Delays before opening and closing | 10 min, 30 min    | A passing cloud does nothing                                               |
-| Sun on this façade from, until    | none              | For a façade in the sun only part of the day                               |
-| Open position                     | 100 %             | 20 % or more                                                               |
-| Openings a day                    | 2                 |                                                                            |
+| Parameter                      | Default           | Meaning                                                                    |
+| ------------------------------ | ----------------- | -------------------------------------------------------------------------- |
+| Zone, shutters                 |                   | The shutters, in the zone or below it                                      |
+| Sun measure                    |                   | The solar production meter, or one panel                                   |
+| Watts in full sun              |                   | What it measures at midday on a clear winter day. The thresholds follow it |
+| Outdoor temperature, maximum   | 10 °C             | No opening at or above it                                                  |
+| Indoor temperature, maximum    | none, 24 °C       | Optional sensor. Closes when the inside reaches it                         |
+| Nobody home                    | enabled by a mode | Or after a time without motion in the zone (12 h)                          |
+| Opening and closing thresholds | 40 %, 15 %        | Share of the full winter sun                                               |
+| Open after, close after        | 10 min, 30 min    | A passing cloud does nothing                                               |
+| In the sun from, until         | none              | For a façade in the sun only part of the day                               |
+| Open position                  | 100 %             | 20 % or more                                                               |
+| Openings a day                 | 2                 |                                                                            |
 
-Create one instance per façade: east and west do not get the sun together.
+The recipe tells what it is doing on its line in Sowel: open since 11:54, waiting for the sun, too mild outside.
+
+One instance can hold every shutter of the house. To follow the façades one by one, activate the recipe once per façade and give each the hours when it is in the sun.
 
 ## Use it with an absence mode
 
@@ -46,7 +48,8 @@ If you leave with the shutters open, the recipe does not take them. Have the mod
 - Fermeture : production basse pendant 30 minutes, 24 °C atteints dedans, nuit, ou mesure du soleil en panne.
 - La recette ne ferme que les volets qu'elle a ouverts.
 - Si vous touchez à l'un de ses volets, elle n'ouvre plus rien jusqu'au lendemain.
-- Créez une instance par façade.
+- Sa ligne dans Sowel dit où elle en est : ouverts depuis 11:54, en attente du soleil, trop doux dehors.
+- Une seule activation peut couvrir toute la maison. Pour suivre chaque façade, activez-la une fois par façade avec ses heures de soleil.
 
 Pour les absences, créez un mode qui active l'instance, et un autre qui la désactive à votre retour. Si vous partez volets ouverts, la recette ne s'en occupe pas : faites-les fermer par le mode.
 
