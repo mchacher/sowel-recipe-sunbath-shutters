@@ -25,6 +25,10 @@ export interface RecipeSlotDef {
     includeDescendants?: boolean;
   };
   group?: string;
+  /** Shown in the field, after the value (core spec 254). */
+  unit?: string;
+  /** Under « Advanced settings », folded (core spec 254). */
+  advanced?: boolean;
 }
 
 export interface RecipeSlotI18n {

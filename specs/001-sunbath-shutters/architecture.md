@@ -9,7 +9,8 @@
 | Ownership of shutters, persisted                          | Closing only what was opened needs memory across restarts                           |
 | A gesture blocks openings, not closings                   | Suspending everything would leave the other shutters open at night in an empty home |
 | Decision in a pure module                                 | Every rule is tested without a context or a timer                                   |
-| `stop(reason)` decides what is forgotten                  | Exists since core v1.101.0, hence `sowelVersion`                                    |
+| `stop(reason)` decides what is forgotten                  | Exists since core v1.101.0                                                          |
+| Slots declare `unit` and `advanced`                       | Exists since core v1.107.0 (core spec 254), hence `sowelVersion`                    |
 | One bundled `dist/index.js`                               | The core reloads only the entry file of an updated recipe (core issue #1073)        |
 
 ## Modules
