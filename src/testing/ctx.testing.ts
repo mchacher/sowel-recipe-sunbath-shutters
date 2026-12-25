@@ -108,9 +108,9 @@ export class FakeHome {
     }
   }
 
-  emit(id: string, source?: OrderSource): void {
+  emit(id: string, source?: OrderSource, value?: unknown): void {
     for (const handler of [...this.handlers]) {
-      handler({ type: "equipment.order.executed", equipmentId: id, source });
+      handler({ type: "equipment.order.executed", equipmentId: id, source, value });
     }
   }
 
@@ -121,8 +121,10 @@ export class FakeHome {
     }
   }
 
+  /** The positions a shutter was sent to: OPEN reads 100 and CLOSE reads 0. */
   ordersTo(id: string): unknown[] {
-    return this.orders.filter((o) => o.id === id).map((o) => o.value);
+    const position = (v: unknown) => (v === "OPEN" ? 100 : v === "CLOSE" ? 0 : v);
+    return this.orders.filter((o) => o.id === id).map((o) => position(o.value));
   }
 
   logged(text: string, level?: string): number {
@@ -174,7 +176,7 @@ export class FakeHome {
           const inverted = this.equipments.get(id)?.invertDirection;
           this.set(id, "shutter_position", inverted ? 100 - target : target);
         }
-        this.emit(id, { kind: "recipe", recipeId: "sunbath-shutters" });
+        this.emit(id, { kind: "recipe", recipeId: "sunbath-shutters" }, value);
         return Promise.resolve({ success: true });
       },
     };

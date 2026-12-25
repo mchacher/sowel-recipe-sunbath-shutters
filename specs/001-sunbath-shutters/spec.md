@@ -99,11 +99,13 @@ When somebody comes back while the shutters are open, the recipe opens nothing m
 
 A person's order on one of the shutters (app, button, shared access, external call) or a move at the wall of a shutter the recipe opened (the position leaves its settled value by more than 15 points with no recent order) has two effects: that shutter no longer belongs to the recipe, and the recipe opens nothing more until midnight. The other shutters it opened still close as in FR3.
 
+An order that asks for the open position of a shutter the recipe opened is not a gesture: it agrees with the recipe, which still closes it.
+
 An order from a mode or another recipe only takes that shutter away from the recipe, until the next day. The core's delivery retries are not a gesture.
 
 ### FR7: Orders
 
-- The position order when there is one (`set_shutter_position`, or alias `position`), otherwise the move order (`shutter_move`, OPEN / CLOSE).
+- Fully open and fully closed use the move order (`shutter_move`, OPEN / CLOSE) when it declares those words. A partial opening, or a shutter without them, uses the position order (`set_shutter_position`, or alias `position`). On Schneider S520567 modules, "position 100" raises the shutter, which then comes down by itself while the module reports 100 (measured on 2026-12-25 with a light sensor).
 - `dispatchOrder` fails by result or by throwing; both count as a failure, and no answer within 20 seconds too.
 - The reported position is read at every evaluation, within 10 points of the target. When it is not reached after 2 minutes the order is sent again: 5 tries, then every 15 minutes, then every hour from the twelfth. An opening stops at 12 tries. **A closing is never given up**, and does not hold the other shutters once past its fifth try. A shutter that did not close is logged as an error at the fifth try. A shutter that did not open stays owned, so it is still closed later.
 - The core flips the orders of an inverted shutter but not its reported position (core spec 154): the recipe reads that position the other way round.

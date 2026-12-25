@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { freshNumber, indoorBinding, orderFor, outdoorBinding, readPosition } from "./readings.js";
+import {
+  freshNumber,
+  indoorBinding,
+  orderFor,
+  orderTarget,
+  outdoorBinding,
+  readPosition,
+} from "./readings.js";
 
 const NOW = Date.parse("2026-12-24T12:00:00Z");
 const at = (lastUpdated: string | null, value: unknown = 5, stale = false) => ({
@@ -40,12 +47,22 @@ describe("temperatures", () => {
 });
 
 describe("orderFor", () => {
-  it("prefers the position, by category then by alias", () => {
+  it("opens and closes fully with the move order, and partly with the position", () => {
+    const orders = [
+      { alias: "state", category: "shutter_move", enumValues: ["OPEN", "CLOSE", "STOP"] },
+      { alias: "pos", category: "set_shutter_position" },
+    ];
+    expect(orderFor(orders, 100)).toEqual({ alias: "state", value: "OPEN" });
+    expect(orderFor(orders, 0)).toEqual({ alias: "state", value: "CLOSE" });
+    expect(orderFor(orders, 60)).toEqual({ alias: "pos", value: 60 });
+  });
+
+  it("keeps the position when the move order does not declare its words", () => {
     const orders = [
       { alias: "state", category: "shutter_move" },
       { alias: "pos", category: "set_shutter_position" },
     ];
-    expect(orderFor(orders, 60)).toEqual({ alias: "pos", value: 60 });
+    expect(orderFor(orders, 100)).toEqual({ alias: "pos", value: 100 });
     expect(orderFor([{ alias: "position" }], 0)).toEqual({ alias: "position", value: 0 });
   });
 
@@ -63,4 +80,20 @@ describe("orderFor", () => {
 it("reads no position as unknown", () => {
   expect(readPosition([])).toBeNull();
   expect(readPosition([{ alias: "position", value: 7 }])).toBe(7);
+});
+
+it("reads where an executed order goes, flipped by the core when inverted", () => {
+  expect(["OPEN", "close", "STOP", 40, undefined].map((v) => orderTarget(v))).toEqual([
+    100,
+    0,
+    null,
+    40,
+    null,
+  ]);
+  expect(["CLOSE", "OPEN", "STOP", 0].map((v) => orderTarget(v, true))).toEqual([
+    100,
+    0,
+    null,
+    100,
+  ]);
 });

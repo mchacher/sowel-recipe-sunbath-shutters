@@ -9,7 +9,7 @@ In winter, a window in the sun heats a room for free. While nobody is home, this
 - **Opens** when the solar power stays high for 10 minutes, it is below 10 °C outside and below 24 °C inside.
 - **Closes** when the power stays low for 30 minutes, the inside reaches 24 °C, the night falls, or the solar measure stops.
 - **Closes only what it opened.** A shutter that was already open is left alone, at night too.
-- **Never fights you.** Move one of its shutters and it opens nothing more until the next day. The others it opened still close.
+- **Never fights you.** Move one of its shutters and it opens nothing more until the next day. The others it opened still close. Opening one again changes nothing: it closes in the evening.
 - **Opens twice a day at most.**
 
 An open shutter on the ground floor shows the inside and gives a way in. Choose the shutters with that in mind.
@@ -47,7 +47,7 @@ If you leave with the shutters open, the recipe does not take them. Have the mod
 - Ouverture : production solaire haute pendant 10 minutes, moins de 10 °C dehors, moins de 24 °C dedans.
 - Fermeture : production basse pendant 30 minutes, 24 °C atteints dedans, nuit, ou mesure du soleil en panne.
 - La recette ne ferme que les volets qu'elle a ouverts.
-- Si vous touchez à l'un de ses volets, elle n'ouvre plus rien jusqu'au lendemain.
+- Si vous touchez à l'un de ses volets, elle n'ouvre plus rien jusqu'au lendemain. Rouvrir un volet qu'elle a ouvert ne change rien : elle le ferme le soir.
 - Sa ligne dans Sowel dit où elle en est : ouverts depuis 11:54, en attente du soleil, trop doux dehors.
 - Une seule activation peut couvrir toute la maison. Pour suivre chaque façade, activez-la une fois par façade avec ses heures de soleil.
 

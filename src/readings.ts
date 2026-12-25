@@ -68,18 +68,31 @@ function positionOrder(orders: readonly OrderBindingLike[]): OrderBindingLike | 
   );
 }
 
-/** The order bringing a shutter to a position, or null when it has none. */
+/**
+ * The order bringing a shutter to a position, or null when it has none.
+ *
+ * Fully open and fully closed go through OPEN and CLOSE, as the app's own
+ * buttons do. "Position 100" is not the same thing on every module: a Schneider
+ * S520567 goes up, then comes back down by itself while it reports 100 (seen on
+ * the first installation, with a light sensor in the room).
+ */
 export function orderFor(
   orders: readonly OrderBindingLike[],
   position: number,
 ): ShutterOrder | null {
   const byPosition = positionOrder(orders);
-  if (byPosition) return { alias: byPosition.alias, value: position };
   const move = orders.find((o) => o.category === "shutter_move");
-  if (!move) return null;
   const word = position > 0 ? "OPEN" : "CLOSE";
-  return {
-    alias: move.alias,
-    value: move.enumValues?.find((v) => v.toUpperCase() === word) ?? word,
-  };
+  const declared = move?.enumValues?.find((v) => v.toUpperCase() === word);
+  const partial = position > 0 && position < 100;
+  if (byPosition && (partial || !declared)) return { alias: byPosition.alias, value: position };
+  return move ? { alias: move.alias, value: declared ?? word } : null;
+}
+
+/** Where an executed order sends a shutter, 0 to 100, or null when it does not say (STOP). */
+export function orderTarget(value: unknown, inverted = false): number | null {
+  const word = typeof value === "string" ? value.toUpperCase() : value;
+  const sent = word === "OPEN" ? 100 : word === "CLOSE" ? 0 : word;
+  if (typeof sent !== "number") return null;
+  return inverted ? 100 - sent : sent;
 }
